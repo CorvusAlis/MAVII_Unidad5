@@ -28,7 +28,7 @@ private:
 
     //agrego un delay para que no sea gameover inmediato al chocar jugador y sensor
     float detectionTimer = 0.0f;
-    float detectionDelay = 0.2f;
+    float detectionDelay = 0.5f;
 
     bool playerDetected = false;
 
@@ -43,7 +43,6 @@ public:
         float sensorOffsetX,
         float sensorOffsetY,
         Enemy* owner,
-        Player* detectedPlayer,
         Color color = RED,
         bool visible = true);
 
@@ -57,7 +56,7 @@ public:
     GameObjectType GetType() const override;
     float GetOffsetX() const;
     float GetOffsetY() const;
-    float GetWidth() const ;
+    float GetWidth() const;
     float GetHeight() const;
 
     void OnBeginContact(GameObject* other) override;

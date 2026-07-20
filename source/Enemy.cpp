@@ -1,3 +1,4 @@
+#include "Constantes.h"
 #include "Enemy.h"
 #include "EnemySensor.h"
 #include "Player.h"
@@ -53,11 +54,10 @@ Enemy::Enemy(
         x,
         y,
         90,
-        70,
+        50,
         0, //offsetX - distancia de render del sensor a partir del borde del sprite
-        0,  //offsety
+        15,  //offsety
         this, //asigno este enemigo al sensor
-        nullptr,
         RED,
         true);  //el sensor por ahora siempre va a estar activo
 }
@@ -139,16 +139,12 @@ void Enemy::UpdateSensor(){
         enemyY + sensor->GetOffsetY());
 }
 
-void Enemy::UpdateState()
+void Enemy::UpdateState()   //basado en si el enemigo se mueve o no
 {
-    switch (state)
-    {
-    case EnemyState::Idle:
-        break;
-
-    case EnemyState::Patrolling:
-        break;
+    if (speed == 0) {
+        state = EnemyState::Idle;
     }
+    else state = EnemyState::Patrolling;
 }
 
 void Enemy::Draw()
@@ -180,11 +176,23 @@ void Enemy::Draw()
         { width / 2.0f, height / 2.0f },
         0.0f,
         WHITE);
+
+    const char* stateText = GetStateName();
+
+    int fontSize = 18;
+    int textWidth = MeasureText(stateText, fontSize);
+
+    DrawText(
+        stateText,
+        (int)(position.x * SCALE - textWidth / 2),
+        (int)(position.y * SCALE - height / 2.0f - 22),
+        fontSize,
+        BLACK);
 }
 
 void Enemy::OnPlayerDetected(Player* player)
 {
-    player->OnBeginContact(this);
+    player->Detect();
     state = EnemyState::Idle;
 }
 
@@ -202,4 +210,26 @@ b2Body* Enemy::GetBody() const
 GameObjectType Enemy::GetType() const
 {
     return GameObjectType::Enemy;
+}
+
+const char* Enemy::GetStateName() const
+{
+    switch (state)
+    {
+    case EnemyState::Idle:
+        return "Idle";
+
+    case EnemyState::Patrolling:
+        return "Patrolling";
+
+    case EnemyState::Alerted:
+        return "Alerted!";
+
+    default:
+        return "";
+    }
+}
+
+void Enemy::SetState(EnemyState newState) {
+    state = newState;
 }

@@ -13,7 +13,8 @@ class EnemySensor;
 enum class EnemyState
 {
     Idle,
-    Patrolling
+    Patrolling,
+    Alerted
 };
 
 class Enemy : public GameObject
@@ -39,10 +40,13 @@ private:
     bool facingRight = true;
 
     EnemyState state = EnemyState::Patrolling;
+    EnemyState newState;
 
     void UpdatePatrol();
     void UpdateSensor();
     void UpdateState();
+
+    const char* GetStateName() const;
 
 public:
 
@@ -70,4 +74,5 @@ public:
     void OnEndContact(GameObject* other) override;
 
     void OnPlayerDetected(Player* player);
+    void SetState(EnemyState newState);
 };

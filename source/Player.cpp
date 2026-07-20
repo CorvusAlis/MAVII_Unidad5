@@ -92,6 +92,12 @@ void Player::HandleInput()
 
 void Player::UpdateState()
 {
+    if (state == PlayerState::Detected ||
+        state == PlayerState::GoalReached)
+    {
+        return;
+    }
+
     if (movement.x == 0.0f &&
         movement.y == 0.0f)
     {
@@ -131,23 +137,38 @@ void Player::Draw()
         0.0f,
         WHITE
     );
+
+    const char* stateText = GetStateName();
+
+    int fontSize = 18;
+    int textWidth = MeasureText(stateText, fontSize);
+
+    DrawText(
+        stateText,
+        (int)(position.x * SCALE - textWidth / 2),
+        (int)(position.y * SCALE - height / 2.0f - 22),
+        fontSize,
+        BLACK);
 }
 
 void Player::OnBeginContact(GameObject* other)
-{
+{   
+    //esto queda vacio por ahora, para otras interacciones que no usen timer (quizas refactorizar en algun momento?)
     switch (other->GetType())
     {
-    case GameObjectType::EnemySensor:
-        state = PlayerState::Detected;
-        break;
-
-    case GameObjectType::Goal:
-        state = PlayerState::GoalReached;
-        break;
-
     default:
         break;
     }
+}
+
+void Player::Detect()
+{
+    state = PlayerState::Detected;
+}
+
+void Player::ReachGoal()
+{
+    state = PlayerState::GoalReached;
 }
 
 void Player::OnEndContact(GameObject* other)
@@ -168,4 +189,25 @@ GameObjectType Player::GetType() const
 PlayerState Player::GetState() const
 {
     return state;
+}
+
+const char* Player::GetStateName() const
+{
+    switch (state)
+    {
+    case PlayerState::Idle:
+        return "Idle";
+
+    case PlayerState::Moving:
+        return "Moving";
+
+    case PlayerState::Detected:
+        return "Detected!";
+
+    case PlayerState::GoalReached:
+        return "Goal Reached!";
+
+    default:
+        return "";
+    }
 }

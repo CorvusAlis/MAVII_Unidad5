@@ -10,7 +10,7 @@ const int SCREEN_HEIGHT = 600;
 
 const float WALL_THICKNESS = 5.0f;
 
-const float PLAYER_SPEED = 120.0f;
+const float PLAYER_SPEED = 150.0f;
 const float ENEMY_SPEED = 100.0f;
 
 const bool DEBUG_MODE = false;

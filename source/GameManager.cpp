@@ -15,24 +15,52 @@ GameManager::GameManager()
         PLAYER_SPEED,
         "assets/player.png");
 
+    //horizontal
     enemies.push_back(
         new Enemy(
             world,
-            450,
+            350,
             250,
             72,
             72,
-            ENEMY_SPEED,
+            100.0f,
             { 350,250 },
             { 650,250 },
             "assets/enemy.png"));
 
+    //vertical
+    enemies.push_back(
+        new Enemy(
+            world,
+            780,
+            120,
+            72,
+            72,
+            100.0f,
+            { 780,120 },
+            { 780,420 },
+            "assets/enemy.png"));
+
+    //fijo
+    enemies.push_back(
+        new Enemy(
+            world,
+            100,
+            350,
+            72,
+            72,
+            0.0f,
+            { 520,520 },
+            { 520,520 },
+            "assets/enemy.png"));
+
     goal = new Goal(
         world,
-        900,
-        500,
-        80,
-        80);
+        850,
+        450,
+        120,
+        120,
+        "assets/clouds.png");
 }
 
 GameManager::~GameManager()
@@ -61,6 +89,8 @@ void GameManager::Update()
         enemy->Update();
     }
 
+    goal->Update(GetFrameTime());
+
     world.Step(
         GetFrameTime(),
         8,
@@ -73,7 +103,7 @@ void GameManager::Draw()
 {
     BeginDrawing();
 
-    ClearBackground(RAYWHITE);
+    ClearBackground({203,219,252,255});
 
     goal->Draw();
 
@@ -86,22 +116,52 @@ void GameManager::Draw()
 
     if (state == GameState::Victory)
     {
+        DrawRectangle(
+            0,
+            0,
+            SCREEN_WIDTH,
+            SCREEN_HEIGHT,
+            Fade(BLACK, 0.7f)
+        );
+
         DrawText(
             "VICTORIA!",
             420,
-            20,
-            30,
+            250,
+            45,
             GREEN);
+
+        DrawText(
+            "Llegaste a la meta!",
+            SCREEN_WIDTH / 2 - 80,
+            SCREEN_HEIGHT / 2,
+            25,
+            WHITE);
     }
 
     if (state == GameState::GameOver)
     {
+        DrawRectangle(
+            0,
+            0,
+            SCREEN_WIDTH,
+            SCREEN_HEIGHT,
+            Fade(BLACK, 0.7f)
+        );
+
         DrawText(
             "GAME OVER",
             390,
-            20,
-            30,
+            250,
+            45,
             RED);
+
+        DrawText(
+            "Fuiste descubierto!",
+            SCREEN_WIDTH / 2 - 140,
+            SCREEN_HEIGHT / 2,
+            25,
+            WHITE);
     }
 
     EndDrawing();

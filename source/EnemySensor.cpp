@@ -1,4 +1,5 @@
 //zona de sensor de generica (usada por ahora para enemigos)
+#include <iostream>
 
 #include "EnemySensor.h"
 
@@ -14,7 +15,6 @@ EnemySensor::EnemySensor(
     float sensorOffsetX,
     float sensorOffsetY,
     Enemy* owner,
-    Player* detectedPlayer,
     Color color,
     bool visible)
 {
@@ -25,6 +25,7 @@ EnemySensor::EnemySensor(
     this->color = color;
     this->visible = visible;
     this->owner = owner;
+    this->detectedPlayer = nullptr;
 
     //creo un cuerpo
     b2BodyDef bodyDef;
@@ -85,11 +86,22 @@ void EnemySensor::Update(float deltaTime)
     if (!playerDetected)
         return;
 
+    if (playerDetected)
+    {
+        owner->SetState(EnemyState::Alerted);   //si el sensor detecto al jugador, el enemido cambia el estado a Alerted
+        std::cout << "Timer: " << detectionTimer << std::endl;
+    }
+
     detectionTimer += deltaTime;
 
     if (detectionTimer >= detectionDelay)
     {
+        std::cout << "DELAY CUMPLIDO" << std::endl;
         owner->OnPlayerDetected(detectedPlayer);
+
+        playerDetected = false;
+        detectionTimer = 0.0f;
+        detectedPlayer = nullptr;
     }
 }
 
@@ -100,6 +112,8 @@ void EnemySensor::OnBeginContact(GameObject* other)
 
     detectedPlayer = static_cast<Player*>(other);
     playerDetected = true;  //detecta el jugador pero todavia no tira gameover
+
+    std::cout << "BeginContact" << std::endl;
 }
 
 void EnemySensor::OnEndContact(GameObject* other)
@@ -108,9 +122,12 @@ void EnemySensor::OnEndContact(GameObject* other)
         return;
 
     //el jugador salio del sensor
-    detectedPlayer = nullptr;
-    playerDetected = false;
-    detectionTimer = 0.0f;
+    if (other == detectedPlayer)
+    {
+        detectedPlayer = nullptr;
+        playerDetected = false;
+        detectionTimer = 0.0f;
+    }
 }
 
 void EnemySensor::SetPosition(float x, float y)

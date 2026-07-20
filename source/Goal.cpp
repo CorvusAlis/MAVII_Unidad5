@@ -1,4 +1,5 @@
 #include "Goal.h"
+#include "Player.h"
 
 Goal::Goal(
     b2World& world,
@@ -6,11 +7,12 @@ Goal::Goal(
     float y,
     float width,
     float height,
-    Color color)
+    const char* texturePath)
 {
     this->width = width;
     this->height = height;
-    this->color = color;
+
+    texture = LoadTexture(texturePath);
 
     b2BodyDef bodyDef;
     bodyDef.type = b2_staticBody;
@@ -46,31 +48,67 @@ void Goal::Draw()
 {
     b2Vec2 position = body->GetPosition();
 
-    Rectangle area;
+    Rectangle source =
+    {
+        0,
+        0,
+        (float)texture.width,
+        (float)texture.height
+    };
 
-    area.width = width;
-    area.height = height;
+    Rectangle dest =
+    {
+        position.x * SCALE,
+        position.y * SCALE,
+        width,
+        height
+    };
 
-    area.x = position.x * SCALE - width / 2.0f;
-    area.y = position.y * SCALE - height / 2.0f;
-
-    DrawRectangleRec(
-        area,
-        Fade(color, 0.5f));
-
-    DrawRectangleLinesEx(
-        area,
-        2,
-        color);
+    DrawTexturePro(
+        texture,
+        source,
+        dest,
+        { width / 2.0f, height / 2.0f },
+        0.0f,
+        WHITE
+    );
 }
 
 void Goal::OnBeginContact(GameObject* other)
 {
-    //dev condicion de victoria
+    if (other->GetType() != GameObjectType::Player)
+        return;
+
+    playerInside = static_cast<Player*>(other);
+    playerDetected = true;
 }
 
 void Goal::OnEndContact(GameObject* other)
-{}
+{
+    if (other != playerInside)
+        return;
+
+    playerInside = nullptr;
+    playerDetected = false;
+    goalTimer = 0.0f;
+}
+
+void Goal::Update(float deltaTime)
+{
+    if (!playerDetected)
+        return;
+
+    goalTimer += deltaTime;
+
+    if (goalTimer >= goalDelay)
+    {
+        playerInside->ReachGoal();
+
+        playerInside = nullptr;
+        playerDetected = false;
+        goalTimer = 0.0f;
+    }
+}
 
 b2Body* Goal::GetBody() const
 {

@@ -36,6 +36,9 @@ private:
     void HandleInput();
     void UpdateState();
 
+    //para mostrar el estado
+    const char* GetStateName() const;
+
 public:
 
     Player(
@@ -51,6 +54,9 @@ public:
 
     void Update();
     void Draw();
+
+    void Detect();
+    void ReachGoal();
 
     b2Body* GetBody() const override;
     GameObjectType GetType() const override;
